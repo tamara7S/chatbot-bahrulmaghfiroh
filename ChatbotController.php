@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
 /**
  * Controller untuk Menghubungkan Chatbot ke Database MySQL Laravel
- * 
+ *
  * Cara Penggunaan:
  * 1. Simpan di: app/Http/Controllers/ChatbotController.php
  * 2. Tambahkan route di routes/api.php:
@@ -20,36 +19,55 @@ class ChatbotController extends Controller
      */
     public function getKnowledge(): JsonResponse
     {
-        // Jika pondok sudah punya tabel di MySQL (misal: Faq atau ChatbotKnowledge),
-        // pihak IT tinggal memanggil model: $data = Faq::where('is_active', true)->get();
+        // Jika sudah menggunakan tabel MySQL (misalnya model Faq / ChatbotKnowledge),
+        // data aktif dapat diambil dari database dan disesuaikan formatnya.
+
+        $contactWa = config('services.pesantren.wa', '08113648800');
+        $psbStatus = config('services.pesantren.psb_status', 'SEDANG DIBUKA');
 
         $knowledgeData = [
             [
-                'keywords' => ['profil', 'apa itu pondok', 'bahrul maghfiroh', 'sejarah'],
-                'answer'   => "Pondok Pesantren Bahrul Maghfiroh didirikan tahun 1995 oleh Prof. Dr. Ir. Mohammad Bisri, MS. dan diasuh oleh almaghfurlah KH. Luqmanul Karim (Gus Luqman) di bawah naungan Yayasan BMCI di Tlogomas, Kota Malang."
+                'id'       => 'profil',
+                'keywords' => ['profil', 'apa itu pondok', 'bahrul maghfiroh', 'sejarah', 'yayasan', 'pendiri', 'gus luqman', 'bisri'],
+                'answer'   => "Pondok Pesantren Bahrul Maghfiroh Malang berada di bawah naungan Yayasan Bahrul Maghfiroh Cinta Indonesia (BMCI), Jl. Joyo Agung No. 02, Tlogomas, Kota Malang. Didirikan tahun 1995 oleh Prof. Dr. Ir. Mohammad Bisri, MS. dan dikembangkan oleh almaghfurlah KH. Luqmanul Karim (Gus Luqman) dengan memadukan salaf (kitab kuning), Tahfidzul Qur'an 30 Juz, kurikulum formal, dan santripreneur."
             ],
             [
-                'keywords' => ['pendaftaran', 'psb', 'kapan buka', 'jadwal'],
-                'answer'   => "Penerimaan Santri Baru (PSB) Tahun Ajaran 2026/2027 saat ini SEDANG DIBUKA melalui portal resmi psb.bahrulmaghfirohmalang.or.id."
+                'id'       => 'pendaftaran',
+                'keywords' => ['pendaftaran', 'psb', 'daftar', 'kapan buka', 'jadwal', 'gelombang', 'link', 'online'],
+                'answer'   => "Penerimaan Santri Baru (PSB) Tahun Ajaran 2026/2027 saat ini {$psbStatus} melalui portal resmi psb.bahrulmaghfirohmalang.or.id (Gelombang 1: Oktober s/d Desember 2026; Gelombang 2: Januari s/d Maret 2027, selama kuota asrama tersedia)."
             ],
             [
-                'keywords' => ['biaya', 'spp', 'uang pangkal', 'syahriah'],
-                'answer'   => "Biaya formulir Rp 75.000 - Rp 150.000. Uang pangkal mencakup seragam resmi & fasilitas asrama, sedangkan SPP bulanan mencakup sekolah, asrama, makan 3x sehari, dan pos kesehatan."
+                'id'       => 'sistem_belajar',
+                'keywords' => ['fullday', 'boarding', 'mondok', 'asrama', 'pulang', 'menginap', 'sistem belajar'],
+                'answer'   => "Tersedia 2 pilihan sistem belajar: 1) Fullday School (kegiatan sekolah pagi hingga sore lalu pulang ke rumah, tanpa tinggal di asrama) dan 2) Boarding School / Mondok (santri mukim menetap 24 jam di asrama putra/putri dengan pendalaman tahfidz dan kitab kuning)."
             ],
             [
-                'keywords' => ['sambangan', 'jenguk', 'kunjungan wali'],
-                'answer'   => "Jadwal kunjungan/sambangan santri dilaksanakan setiap hari Minggu pada pekan ke-2 dan pekan ke-4 setiap bulan (pukul 08.00 - 16.00 WIB)."
+                'id'       => 'jenjang',
+                'keywords' => ['jenjang', 'sekolah', 'pendidikan', 'smp', 'sma', 'mts', 'ma', 'tk', 'sd', 'paud'],
+                'answer'   => "Jenjang yang tersedia meliputi PAUD, TK Islam Terpadu, SD Islam Terpadu, SMP Terpadu, MTs Terpadu, SMA Terpadu & MA Terpadu (IPA, IPS, Keagamaan — jenjang formal tertinggi di lingkungan pesantren), serta Madrasah Diniyah Salafiyah & Tahfidzul Qur'an 30 Juz."
             ],
             [
-                'keywords' => ['hp', 'gadget', 'handphone', 'aturan'],
-                'answer'   => "Santri asrama dilarang membawa HP pribadi demi fokus ibadah dan belajar. Komunikasi difasilitasi melalui telepon asrama atau ustadz kamar."
+                'id'       => 'biaya',
+                'keywords' => ['biaya', 'spp', 'uang pangkal', 'syahriah', 'formulir', 'bayar', 'berapa'],
+                'answer'   => "Biaya formulir pendaftaran berkisar Rp 75.000 s/d Rp 150.000 sesuai jenjang. Uang pangkal meliputi paket seragam resmi, fasilitas asrama, dan kitab; sedangkan SPP bulanan mencakup sekolah, asrama, makan 3x sehari, dan poskestren. Konfirmasi nominal gelombang aktif dapat dilakukan ke panitia PSB."
+            ],
+            [
+                'id'       => 'sambangan',
+                'keywords' => ['sambangan', 'sambang', 'nyambang', 'jenguk', 'besuk', 'kunjungan wali', 'nengok', 'minggu'],
+                'answer'   => "Jadwal sambangan wali santri dilaksanakan setiap hari Minggu pada pekan ke-2 dan pekan ke-4 setiap bulan, pukul 08.00 s/d 16.00 WIB, di Gazebo taman dan Aula Utama."
+            ],
+            [
+                'id'       => 'hp',
+                'keywords' => ['hp', 'gadget', 'handphone', 'hape', 'aturan', 'tata tertib', 'boleh bawa hp'],
+                'answer'   => "Santri asrama dilarang membawa HP pribadi demi menjaga kekhusyukan ibadah dan belajar. Komunikasi dengan orang tua difasilitasi melalui telepon kantor asrama atau ustadz pendamping."
             ]
         ];
 
         return response()->json([
-            'status'  => 'success',
-            'contact_wa' => '08113648800',
-            'data'    => $knowledgeData
+            'status'     => 'success',
+            'psb_status' => $psbStatus,
+            'contact_wa' => $contactWa,
+            'data'       => $knowledgeData
         ]);
     }
 }

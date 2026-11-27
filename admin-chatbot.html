@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Pengelola Chatbot - Pondok Pesantren Bahrul Maghfiroh</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -26,7 +28,7 @@
         .admin-card {
             background: #ffffff;
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
             border: 1px solid #e2e8f0;
             width: 100%;
             max-width: 780px;
@@ -40,6 +42,8 @@
             border-bottom: 1px solid #f1f5f9;
             padding-bottom: 20px;
             margin-bottom: 24px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .header-title {
@@ -100,6 +104,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .form-group {
@@ -114,7 +120,9 @@
             margin-bottom: 6px;
         }
 
-        .form-group input, .form-group select, .form-group textarea {
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
             width: 100%;
             padding: 10px 14px;
             border: 1px solid #cbd5e1;
@@ -125,7 +133,9 @@
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
             border-color: #16a34a;
             box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
         }
@@ -206,6 +216,7 @@
             gap: 12px;
             align-items: center;
             margin-top: 10px;
+            flex-wrap: wrap;
         }
 
         .status-pill {
@@ -228,6 +239,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <div class="admin-card">
@@ -249,22 +261,27 @@
                 <span class="status-pill offline" id="aiStatusPill">🟡 Mode Bawaan Pesantren</span>
             </h3>
             <p style="font-size:13px; color:#475569; margin-bottom:12px;">
-                Aktifkan Gemini API agar chatbot memiliki kemampuan penalaran kecerdasan buatan (AI) yang super luwes, ramah orang tua santri, dan mampu memahami ragam gaya bahasa penanya.
+                Aktifkan Gemini API agar chatbot memiliki kemampuan penalaran kecerdasan buatan (AI) yang super luwes,
+                ramah orang tua santri, dan mampu memahami ragam gaya bahasa penanya.
             </p>
             <div class="form-group">
                 <label>Google Gemini API Key:</label>
                 <div class="input-row">
-                    <input type="password" id="admGeminiKey" placeholder="Tempel Gemini API Key di sini (misal: AIzaSy...)" autocomplete="off">
-                    <button class="btn-test-ai" type="button" onclick="testGeminiConnection()">🧪 Uji Koneksi AI</button>
+                    <input type="password" id="admGeminiKey"
+                        placeholder="" autocomplete="off">
+                    <button class="btn-test-ai" id="btnTestAi" type="button" onclick="testGeminiConnection()">🧪 Uji Koneksi
+                        AI</button>
                 </div>
             </div>
 
             <div class="ai-guide-box">
                 <strong>Cara Mudah Mendapatkan Gemini API Key Gratis (1 Menit):</strong>
                 <ol>
-                    <li>Buka portal resmi Google AI Studio: <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#15803d; font-weight:700;">aistudio.google.com/app/apikey</a></li>
+                    <li>Buka portal resmi Google AI Studio: <a href="https://aistudio.google.com/app/apikey"
+                            target="_blank" style="color:#15803d; font-weight:700;">aistudio.google.com/app/apikey</a>
+                    </li>
                     <li>Login dengan akun Google/Gmail apa saja.</li>
-                    <li>Klik tombol biru <strong>"Create API key"</strong>, lalu salin kuncinya dan tempel ke kolom di atas. Selesai! (100% Gratis).</li>
+                    <li>Klik tombol biru <strong>"Create API key"</strong>, lalu salin kuncinya (biasanya diawali <code>AIza...</code>) dan tempel ke kolom di atas.</li>
                 </ol>
             </div>
         </div>
@@ -281,7 +298,8 @@
             </div>
             <div class="form-group">
                 <label>Rincian Tanggal & Gelombang (Yang Muncul Saat User Tanya):</label>
-                <textarea id="admJadwal" rows="2" placeholder="Contoh: Gelombang 1 dibuka 1 Oktober s/d 31 Desember..."></textarea>
+                <textarea id="admJadwal" rows="2"
+                    placeholder="Contoh: Gelombang 1 dibuka 1 Oktober s/d 31 Desember..."></textarea>
             </div>
             <div class="form-group">
                 <label>Nomor WhatsApp Narahubung Panitia PSB:</label>
@@ -298,36 +316,55 @@
             </div>
             <div class="form-group">
                 <label>Teks Jawaban Bot:</label>
-                <textarea id="admNewAnswer" rows="3" placeholder="Tuliskan jawaban yang akan disampaikan bot ke pengunjung..."></textarea>
+                <textarea id="admNewAnswer" rows="3"
+                    placeholder="Tuliskan jawaban yang akan disampaikan bot ke pengunjung..."></textarea>
             </div>
-            <button class="btn-save" style="background:#0284c7;" type="button" onclick="addNewFaq()">+ Tambahkan ke Database</button>
+            <button class="btn-save" style="background:#0284c7;" type="button" onclick="addNewFaq()">+ Tambahkan ke
+                Database</button>
         </div>
 
         <!-- TOMBOL SIMPAN KESELURUHAN -->
         <div class="actions-row">
             <button class="btn-save" type="button" onclick="saveAllSettings()">Simpan Seluruh Pengaturan</button>
             <button class="btn-reset" type="button" onclick="resetDatabase()">Reset Database Default</button>
-            <span id="saveAlert" style="font-size:13.5px; color:#16a34a; font-weight:700; display:none;">✅ Berhasil Disimpan!</span>
+            <span id="saveAlert" style="font-size:13.5px; color:#16a34a; font-weight:700; display:none;">✅ Berhasil
+                Disimpan!</span>
         </div>
     </div>
 
     <script>
+        // Ganti nilai di bawah ini dengan API key Gemini asli dari Google AI Studio (biasanya diawali "AIza")
+        const DEFAULT_GEMINI_API_KEY = '';
+
         window.addEventListener('load', () => {
             const cfg = JSON.parse(localStorage.getItem('bm_chatbot_config') || '{}');
             document.getElementById('admStatus').value = cfg.psb_status || 'BUKA';
             document.getElementById('admJadwal').value = cfg.psb_jadwal || 'Gelombang 1 dibuka mulai 1 Oktober s/d 31 Desember 2026. Gelombang 2 dibuka mulai 1 Januari s/d 31 Maret 2027.';
             document.getElementById('admWa').value = cfg.psb_kontak_wa || '0811-3648-800';
 
-            const apiKey = localStorage.getItem('bm_gemini_api_key') || '';
+            let apiKey = localStorage.getItem('bm_gemini_api_key') || '';
+            if (DEFAULT_GEMINI_API_KEY.trim()) {
+                apiKey = DEFAULT_GEMINI_API_KEY.trim();
+                localStorage.setItem('bm_gemini_api_key', apiKey);
+            }
+
             document.getElementById('admGeminiKey').value = apiKey;
             updateAiPill(apiKey);
         });
 
+        function isValidGeminiKeyFormat(key) {
+    if (!key) return false;
+    return key.trim().length >= 20;
+}
+
         function updateAiPill(apiKey) {
             const pill = document.getElementById('aiStatusPill');
-            if (apiKey && apiKey.trim().length > 15) {
+            if (isValidGeminiKeyFormat(apiKey)) {
                 pill.className = 'status-pill active';
-                pill.innerHTML = '🟢 Gemini AI Aktif';
+                pill.innerHTML = '🟢 Gemini AI Siap';
+            } else if (apiKey && apiKey.trim().length > 0) {
+                pill.className = 'status-pill offline';
+                pill.innerHTML = '🟠 Format Key Perlu Dicek';
             } else {
                 pill.className = 'status-pill offline';
                 pill.innerHTML = '🟡 Mode Bawaan Pesantren';
@@ -340,12 +377,12 @@
                 alert("Masukkan API Key terlebih dahulu untuk diuji!");
                 return;
             }
-            const btn = document.querySelector('.btn-test-ai');
+            const btn = document.getElementById('btnTestAi');
             btn.innerHTML = '⏳ Menghubungkan...';
             btn.disabled = true;
 
             try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`, {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -353,13 +390,14 @@
                     })
                 });
 
+                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
                     alert("✅ SUKSES! Google Gemini API terhubung dengan baik dan siap digunakan di chatbot.");
                     localStorage.setItem('bm_gemini_api_key', key);
                     updateAiPill(key);
                 } else {
-                    const err = await res.json();
-                    alert("❌ Gagal terhubung: " + (err.error?.message || "Kunci API tidak valid"));
+                    alert(`❌ Gagal terhubung (HTTP ${res.status}): ` + (data.error?.message || "Kunci API tidak valid atau tidak diizinkan"));
+                    updateAiPill(key);
                 }
             } catch (e) {
                 alert("❌ Terjadi kendala jaringan saat menghubungi Google API: " + e.message);
@@ -374,14 +412,16 @@
             localStorage.setItem('bm_gemini_api_key', apiKey);
             updateAiPill(apiKey);
 
+            const waInputVal = document.getElementById('admWa').value.trim();
             const cfg = {
                 psb_status: document.getElementById('admStatus').value,
                 psb_jadwal: document.getElementById('admJadwal').value,
-                psb_kontak_wa: document.getElementById('admWa').value.replace(/[^0-9]/g, ''),
+                psb_kontak_wa: waInputVal.replace(/[^0-9]/g, ''),
+                psb_kontak_wa_display: waInputVal || '0811-3648-800',
                 psb_pesan_tutup: "Pendaftaran santri baru saat ini sedang DITUTUP karena kuota asrama telah terpenuhi."
             };
             localStorage.setItem('bm_chatbot_config', JSON.stringify(cfg));
-            
+
             const alertBox = document.getElementById('saveAlert');
             alertBox.style.display = 'inline';
             setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
@@ -415,4 +455,5 @@
         }
     </script>
 </body>
+
 </html>
