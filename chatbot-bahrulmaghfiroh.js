@@ -879,9 +879,9 @@ Format Jawaban & Batasan Ketat (STRICT GUARDRAILS):
     }
 
     // 5. ENGINE KECERDASAN BUATAN (GEMINI API) DENGAN RAG & PEMAHAMAN MAKSUD PENGGUNA
-    // 5. ENGINE KECERDASAN BUATAN (GEMINI API) DENGAN RAG & PEMAHAMAN MAKSUD PENGGUNA
-    // 5. ENGINE KECERDASAN BUATAN (GEMINI API) DENGAN RAG & MULTI-MODEL FALLBACK
-    async function askGeminiAI(userPrompt, apiKey) {
+
+        // 5. ENGINE KECERDASAN BUATAN (GEMINI API VIA CLOUDFLARE PROXY)
+    async function askGeminiAI(userPrompt) {
         const cfg = getAdminConfig();
         const retrievedContext = retrieveRelevantContext(userPrompt);
 
@@ -920,39 +920,21 @@ Panduan menjawab:
             }
         };
 
-        const host = ["generativelanguage", "googleapis", "com"].join(".");
+        // GANTI DENGAN URL WORKER CLOUDFLARE ANDA (Aman untuk di-push ke Git!)
+        const PROXY_URL = "https://bm-gemini-proxy.faridahmadeurekawae.workers.dev";
 
-        const modelsToTry = [
-            "/v1beta/models/gemini-flash-lite-latest:generateContent",
-            "/v1beta/models/gemini-flash-latest:generateContent",
-            "/v1beta/models/gemini-3.8-flash:generateContent"
-        ];
+        const res = await fetch(PROXY_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
 
-        let res = null;
-        for (const modelPath of modelsToTry) {
-            const url = "https://" + host + modelPath;
-            res = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-goog-api-key': apiKey
-                },
-                body: JSON.stringify(payload)
-            });
-
-            if (res.ok) break;
-
-            if (res.status === 503 || res.status === 404) {
-                console.warn(`[Gemini] ${modelPath} sibuk/tidak tersedia (${res.status}), mencoba model cadangan...`);
-                continue;
-            }
-            break;
-        }
-
-        if (!res || !res.ok) {
-            const errDetail = res ? await res.text() : "No response";
-            console.error("[DETAIL ERROR GEMINI]:", res?.status, errDetail);
-            throw new Error(`Gemini API returned status ${res?.status}`);
+        if (!res.ok) {
+            const errDetail = await res.text();
+            console.error("[DETAIL ERROR PROXY]:", res.status, errDetail);
+            throw new Error(`Proxy API returned status ${res.status}`);
         }
 
         const data = await res.json();
@@ -960,12 +942,13 @@ Panduan menjawab:
         if (!rawText) throw new Error("No answer generated from Gemini API");
 
         let html = formatMarkdownToHTML(rawText);
-        const waUrl = "https://" + "wa.me/" + cfg.phoneWA + "?text=Assalamu%27alaikum%20Panitia%20Bahrul%20Maghfiroh%2C%20saya%20ingin%20konsultasi%20mengenai%20" + encodeURIComponent(userPrompt);
+        const waUrl = "https://wa.me" + cfg.phoneWA + "?text=Assalamu%27alaikum%20Panitia%20Bahrul%20Maghfiroh%2C%20saya%20ingin%20konsultasi%20mengenai%20" + encodeURIComponent(userPrompt);
         html += `<br><a class="bm-wa-btn-card" href="${waUrl}" target="_blank">
             💬 Konsultasi via WhatsApp (${cfg.phoneWADisplay})
         </a>`;
         return { html, plainText: rawText };
     }
+
 
 
 
@@ -1343,6 +1326,7 @@ Panduan menjawab:
 
 
     // 7. PROSES QUERY UTAMA
+        // 7. PROSES QUERY UTAMA
     async function processQuery(queryText) {
         const q = queryText.toLowerCase().trim();
 
@@ -1358,19 +1342,14 @@ Panduan menjawab:
         chatHistory.push({ role: 'user', text: queryText });
         showTypingIndicator();
 
-        const apiKey = localStorage.getItem('bm_gemini_api_key') || (window.BM_CONFIG && window.BM_CONFIG.geminiApiKey) || "";
-
-
-        if (apiKey && apiKey.trim().length > 15) {
-            try {
-                const aiResult = await askGeminiAI(queryText, apiKey.trim());
-                removeTypingIndicator();
-                addMessage(aiResult.html, 'bot');
-                chatHistory.push({ role: 'assistant', text: aiResult.plainText });
-                return;
-            } catch (err) {
-                console.warn("[Chatbot Bahrul Maghfiroh] Gemini API dialihkan ke mode cerdas bawaan:", err);
-            }
+        try {
+            const aiResult = await askGeminiAI(queryText);
+            removeTypingIndicator();
+            addMessage(aiResult.html, 'bot');
+            chatHistory.push({ role: 'assistant', text: aiResult.plainText });
+            return;
+        } catch (err) {
+            console.warn("[Chatbot Bahrul Maghfiroh] Proxy gagal, dialihkan ke mode cerdas bawaan:", err);
         }
 
         setTimeout(() => {
@@ -1381,6 +1360,7 @@ Panduan menjawab:
             chatHistory.push({ role: 'assistant', text: plainFallback });
         }, 350);
     }
+
 
     function handleSend() {
         const txt = input.value.trim();
